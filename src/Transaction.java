@@ -2,12 +2,15 @@ import java.time.LocalDate;
 
 public class Transaction {
     //date merchant amount category
-    private LocalDate date;
-    private String merchant;
-    private double amount;
-    private String category;
+    private final LocalDate date;
+    private final String merchant;
+    private final double amount;
+    private final String category;
 
     public Transaction(LocalDate date, String merchant, double amount, String category) {
+        if (date == null) {
+            throw new IllegalArgumentException("Date cannot be null");
+        }
         if (merchant == null || merchant.isBlank()) {
             throw new IllegalArgumentException("Merchant cannot be null or blank");
         }
@@ -16,9 +19,9 @@ public class Transaction {
         }
 
         this.date = date;
-        this.merchant = merchant;
+        this.merchant = merchant.trim();
         this.amount = amount;
-        this.category = category;
+        this.category = (category == null || category.isBlank()) ? "Uncategorized" : category.trim();
     }
 
     public LocalDate getDate() {
