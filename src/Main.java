@@ -18,12 +18,28 @@ public class Main {
                 "Uncategorized"
         );
 
-        MerchantKeywordRule invalidRule = new MerchantKeywordRule(
-                "",
-                List.of("Glovo", "Wolt")
-        );
+        try {
+            MerchantKeywordRule invalidRule = new MerchantKeywordRule(
+                    "Food Delivery",
+                    List.of()
+            );
+        } catch (IllegalArgumentException e) {
+            System.out.println("Caught error: " + e.getMessage());
+        }
 
-        System.out.println(foodRule.matches(tx));
-        System.out.println(groceriesRule.matches(tx));
+        try {
+            MerchantKeywordRule invalidRule = new MerchantKeywordRule(
+                    "",
+                    List.of("Glovo", "Wolt")
+            );
+        } catch (IllegalArgumentException e) {
+            System.out.println("Caught error: " + e.getMessage());
+        }
+
+        try {
+            foodRule.matches(null);
+        } catch (IllegalArgumentException e) {
+            System.out.println("Caught error: " + e.getMessage());
+        }
     }
 }
