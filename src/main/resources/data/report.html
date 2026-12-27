@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>My transactions</title>
+    <style>
+        * { box-sizing: border-box }
+        body { margin: 0; color: #163532; background: #f2f5f3; font: 16px system-ui }
+        main { max-width: 980px; margin: 4vh auto; padding: 16px }
+        header, form { display: flex; gap: 16px; align-items: end; flex-wrap: wrap }
+        header { background: #103f39; color: white; padding: 28px; border-radius: 20px }
+        h1 { font-size: 24px; margin: 0 auto 0 0; width: 100% }
+        strong { display: block; color: #c8f897; font-size: 32px }
+        header div { min-width: 30% }
+        form { margin: 24px 0 }
+        label { flex: 1; min-width: 155px; font-weight: 600; font-size: 14px }
+        label:first-child { flex: 2 }
+        input, select, button { font: inherit; color: inherit; padding: 11px; border-radius: 9px;
+            background: white; border: 1px solid #cad6d2; height: 46px }
+        input, select { width: 100%; margin-top: 6px }
+        button { cursor: pointer; background: #166557; color: white; padding-inline: 22px }
+        button:hover { background: #103f39 }
+        section { overflow-x: auto; background: white; border-radius: 14px }
+        table { width: 100%; border-collapse: collapse; text-align: left; white-space: nowrap }
+        th, td { padding: 14px 18px; border-bottom: 1px solid #edf2ef }
+        th { color: #42615b; background: #e3ece7; font-size: 14px }
+        td:nth-child(2), td:last-child { font-weight: 600 }
+        td:nth-child(3) { color: #166557 }
+        th:last-child, td:last-child { text-align: right; font-variant-numeric: tabular-nums }
+        tbody tr:hover { background: #f5faf6 }
+        p { text-align: center; padding: 24px }
+        @media (max-width: 600px) {
+            main { margin: 0 auto }
+            header { padding: 20px; justify-content: space-between }
+            thead { position: absolute; width: 1px; overflow: hidden; clip-path: inset(100%) }
+            table, tbody { display: block }
+            tbody tr:not([hidden]) { display: grid; grid-template-columns: 1fr auto;
+                padding: 14px; gap: 4px 12px; border-bottom: 1px solid #edf2ef }
+            td { padding: 0; border: 0; white-space: normal; overflow-wrap: anywhere }
+            td:nth-child(2) { grid-area: 1 / 1 }
+            td:last-child { grid-area: 1 / 2 }
+            td:first-child { grid-area: 2 / 2; color: #42615b; text-align: right }
+            td:nth-child(odd) { font-size: 14px }
+        }
+    </style>
+</head>
+<body>
+<main>
+    <header>
+        <h1>My transactions</h1>
+        <div aria-live="polite">Total<strong id="total"></strong></div>
+        <div>Transactions<strong id="count"></strong></div>
+    </header>
+    <form>
+        <label>Merchant<input id="search" type="search" placeholder="Search by name"></label>
+        <label>Category<select id="category"><option value="">All categories</option></select></label>
+        <label>Sort by<select id="sort">
+            <option value="original">File order</option>
+            <option value="high">Highest amount</option>
+            <option value="low">Lowest amount</option>
+        </select></label>
+        <button id="reset" type="reset">Reset</button>
+    </form>
+    <section>
+        <table>
+            <thead><tr><th>Date</th><th>Merchant</th><th>Category</th><th>Amount</th></tr></thead>
+            <tbody></tbody>
+        </table>
+        <p id="empty" hidden>No transactions found.</p>
+    </section>
+</main>
+<script>
+    const form = document.querySelector('form');
+    const body = document.querySelector('tbody');
+    const rows = [...body.rows];
+    const cents = row => BigInt(row.dataset.cents);
+
+    function update() {
+        const search = document.querySelector('#search').value.trim().toLowerCase();
+        const category = document.querySelector('#category').value;
+        const sort = document.querySelector('#sort').value;
+        const ordered = [...rows];
+        if (sort !== 'original') {
+            const direction = sort === 'high' ? -1 : 1;
+            ordered.sort((a, b) => direction * Number(cents(a) - cents(b)));
+        }
+
+        let total = 0n;
+        let count = 0;
+        for (const row of ordered) {
+            const merchant = row.cells[1].textContent.toLowerCase();
+            const group = row.cells[2].textContent;
+            row.hidden = !merchant.includes(search) || (category !== '' && group !== category);
+            if (!row.hidden) {
+                count++;
+                total += cents(row);
+            }
+            body.append(row);
+        }
+
+        const digits = (total < 0n ? -total : total).toString().padStart(3, '0');
+        const sign = total < 0n ? '-' : '';
+        document.querySelector('#total').textContent = sign + digits.slice(0, -2) + '.' + digits.slice(-2);
+        document.querySelector('#count').textContent = count;
+        document.querySelector('#empty').hidden = count !== 0;
+    }
+
+    form.oninput = update;
+    form.onsubmit = event => event.preventDefault();
+    form.onreset = () => setTimeout(update, 0);
+    update();
+</script>
+</body>
+</html>
