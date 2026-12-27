@@ -9,4 +9,9 @@
 target
 *.iml
 out
-
+target/
+.idea/
+allure-results/
+allure-report/
+private/
+out/
