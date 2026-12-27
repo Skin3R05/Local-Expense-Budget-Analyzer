@@ -7,4 +7,4 @@ Use JDK 21. Run `./mvnw compile exec:java -Dexec.mainClass=report.Main` and open
 [Setup, test commands and report preview](docs/guide.md)
 
 ## Live Demo
-[Try Expense Analyzer](https://local-expense-analyzer.stripygenet1.chatgpt.site)
+[Try Expense Analyzer](https://skin3r05.github.io/Local-Expense-Budget-Analyzer/)
